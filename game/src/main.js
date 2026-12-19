@@ -432,7 +432,7 @@ function updateDemo(dt) {
 
 function button(x, y, w, h, text, action, primary) {
   state.buttons.push({ x, y, w, h, action });
-  ctx.fillStyle = primary ? "#ff6b4a" : "rgba(6,34,43,0.72)";
+  ctx.fillStyle = primary ? "#c2432b" : "rgba(6,34,43,0.85)";
   ctx.strokeStyle = primary ? "#ffd9a0" : "rgba(255,180,84,0.7)";
   ctx.lineWidth = 1.6;
   ctx.beginPath();
@@ -516,7 +516,7 @@ function drawPause() {
   label(ctx, "The lanterns will wait. The light will not, but it is polite about it.", W / 2, 310, 17, "#f4d9ae", "center");
   button(W / 2 - 190, 352, 380, 56, "Keep flying  (P)", () => { state.screen = "fly"; }, true);
   button(W / 2 - 190, 428, 380, 56, "Restart this route  (R)", () => startRoute(state.routeIndex), false);
-  button(W / 2 - 190, 504, 380, 56, "Back to the chart table", () => toTitle(), false);
+  button(W / 2 - 190, 504, 380, 56, "Back to the chart table  (T)", () => toTitle(), false);
 }
 
 function drawEnd() {
@@ -670,12 +670,16 @@ window.addEventListener("keydown", (event) => {
     if (key === "1" || key === "2" || key === "3") startRoute(Number(key) - 1);
     if (key === "enter") startRoute(0);
   } else if (state.screen === "fly") {
-    if (key === "p" || key === "escape") state.screen = "pause";
+    if (key === "p" || key === "escape") {
+      state.screen = "pause";
+      audio.update(0, 0, false);
+    }
     if (key === "h") state.help = !state.help;
     if (key === "r") startRoute(state.routeIndex);
   } else if (state.screen === "pause") {
     if (key === "p" || key === "escape" || key === "enter") state.screen = "fly";
     if (key === "r") startRoute(state.routeIndex);
+    if (key === "t") toTitle();
   } else if (state.screen === "crash" || state.screen === "win") {
     if (key === "r" || key === "enter") startRoute(state.routeIndex);
     if (key === "escape") toTitle();

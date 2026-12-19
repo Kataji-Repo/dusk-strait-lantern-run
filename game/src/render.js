@@ -878,7 +878,10 @@ export function drawPlane(ctx, plane, time) {
 // ---------- HUD ----------
 
 export function panel(ctx, x, y, w, h, alpha) {
-  ctx.fillStyle = `rgba(6,34,43,${alpha === undefined ? 0.62 : alpha})`;
+  // Floor the alpha so cream and amber text keep AA contrast even when
+  // a panel sits over the brightest part of the dusk sky.
+  const a = Math.max(alpha === undefined ? 0.62 : alpha, 0.8);
+  ctx.fillStyle = `rgba(6,34,43,${a})`;
   ctx.strokeStyle = "rgba(255,180,84,0.55)";
   ctx.lineWidth = 1.4;
   ctx.beginPath();
@@ -1189,7 +1192,10 @@ export function drawHUD(ctx, state) {
   }
   warnings.forEach((text, i) => {
     if (Math.sin(time * 7) > -0.35) {
-      label(ctx, text, W / 2, 128 + i * 34, 25, CORAL, "center", "bold");
+      ctx.font = "bold 25px Georgia, serif";
+      const wdt = ctx.measureText(text).width + 44;
+      panel(ctx, W / 2 - wdt / 2, 128 + i * 34 - 19, wdt, 38, 0.85);
+      label(ctx, text, W / 2, 128 + i * 34, 25, "#ff8a70", "center", "bold");
     }
   });
 
@@ -1197,6 +1203,12 @@ export function drawHUD(ctx, state) {
   if (state.banner && time < state.bannerUntil) {
     const fade = Math.min(1, (state.bannerUntil - time) / 0.5);
     ctx.globalAlpha = fade;
+    ctx.font = "bold 34px Georgia, serif";
+    const bw = Math.max(
+      ctx.measureText(state.banner).width,
+      state.bannerSub ? ctx.measureText(state.bannerSub).width * 0.62 : 0,
+    ) + 64;
+    panel(ctx, W / 2 - bw / 2, 164, bw, state.bannerSub ? 92 : 62, 0.72);
     label(ctx, state.banner, W / 2, 196, 34, "#fff7e8", "center", "bold");
     if (state.bannerSub) {
       label(ctx, state.bannerSub, W / 2, 232, 19, "#ffd9a0", "center");
